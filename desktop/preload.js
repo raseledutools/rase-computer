@@ -138,6 +138,7 @@ contextBridge.exposeInMainWorld('ElectronShell', {
     testNotify: () => ipcRenderer.invoke('settings:testNotify'),
     checkUpdate: () => ipcRenderer.send('update:check'),
   },
+  timeSync: () => ipcRenderer.invoke('time:sync'),   // sidebar "Time Sync" button
   wifi: {   // sidebar "Wi-Fi Name" button
     name: () => ipcRenderer.invoke('wifi:name'),
   },

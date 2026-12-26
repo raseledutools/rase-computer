@@ -678,6 +678,13 @@ ipcMain.handle('settings:clearCache', async (e) => {
 
 // IPC: sidebar "Wi-Fi Name" button → name (SSID) of the Wi-Fi this PC is connected to. Main window only, read-only
 // (netsh wlan show interfaces). chcp 65001 so non-Latin SSIDs (e.g. Bangla) come back as proper UTF-8.
+// Sidebar "Time Sync": runs the bundled AutoTimeSync.bat as administrator (Windows asks first). The page passes no arguments.
+ipcMain.handle('time:sync', (e) => new Promise((resolve) => {
+  if (!trusted(e) || process.platform !== 'win32') return resolve(false);
+  const bat = PACKAGED ? path.join(process.resourcesPath, 'AutoTimeSync.bat') : path.join(__dirname, 'tools', 'AutoTimeSync.bat');
+  execFile('powershell.exe', ['-NoProfile', '-Command', "$ErrorActionPreference='Stop'; Start-Process -FilePath $env:RC_BAT -Verb RunAs"],
+    { windowsHide: true, env: { ...process.env, RC_BAT: bat } }, (err) => resolve(!err));
+}));
 ipcMain.handle('wifi:name', (e) => new Promise((resolve) => {
   if (!trusted(e)) return resolve(null);
   if (process.platform !== 'win32') return resolve({ ssid: null, reason: 'unsupported' });
