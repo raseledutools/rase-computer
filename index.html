@@ -10132,10 +10132,19 @@ const NHI={'menu': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
      ["phone","#EA7B2C","Contact us","openInfo('contact')"],["link","#0E9F8E","Important links","openRes('link')"]
     ].forEach(a=>nav.appendChild(mk(...a)));
     ["navFocus","navBrowser"].forEach((id,n)=>{const e=document.getElementById(id);if(e){wrapIc(e,n?"#0E9F8E":"#DB2777");nav.appendChild(e)}});
+    if(window.ElectronShell&&window.ElectronShell.timeSync){   // exe only
+      const t=mk("info","#2563EB","Time Sync","rcTimeSync()");
+      t.querySelector(".sb-ic").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>';
+      nav.appendChild(t);
+    }
     const sep=document.createElement("div");sep.className="sb-sep";nav.appendChild(sep);
     [["shield","#7C3AED","Privacy policy","openInfo('privacy')"],["terms","#DB2777","Terms and conditions","openInfo('terms')"],["refund","#EA7B2C","Refund policy","openInfo('refund')"]].forEach(a=>nav.appendChild(mk(...a)));
     if(theme)nav.appendChild(theme);
   }
+  window.rcTimeSync=function(){
+    closeSidebar();
+    window.ElectronShell.timeSync().then(ok=>showToast(ok?"Time Sync window khuleche":"Time Sync chalu hoyni. Windows er prompt e Yes din."));
+  };
   buildSide();
   function upd(){
     const b=$("sbSign");if(!b)return;let t="Sign in";
