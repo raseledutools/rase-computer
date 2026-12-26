@@ -1,0 +1,45 @@
+name: Build Website EXE (installer + auto-update release)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['desktop/**', '.github/workflows/build-exe.yml']
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      # Every build gets a new, higher version (1.0.<run number>) so installed apps see it as an update.
+      - name: Set version
+        shell: bash
+        run: |
+          echo "APP_VERSION=1.0.${{ github.run_number }}" >> "$GITHUB_ENV"
+      # Build the NSIS installer (+ latest.yml / blockmap that the auto-updater reads).
+      - name: Build installer
+        shell: bash
+        run: npx electron-builder --win nsis --x64 --publish never -c.extraMetadata.version=$APP_VERSION
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RaseComputer-Setup
+          path: desktop/dist/RaseComputer-Setup.exe
+      # Fixed release "web-exe-latest": direct download link AND the update feed
+      # (the APK workflow creates its own v<N> releases, so we keep the exe separate).
+      - name: Publish to web-exe-latest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view web-exe-latest >/dev/null 2>&1 || gh release create web-exe-latest --title "Website EXE (latest)" --notes "Windows installer of Rase Computer. Installed apps update themselves from this release." --latest=false
+          gh release upload web-exe-latest dist/RaseComputer-Setup.exe dist/RaseComputer-Setup.exe.blockmap dist/latest.yml --clobber
+          gh release edit web-exe-latest --notes "Latest version: $APP_VERSION. Installed apps update themselves from this release."

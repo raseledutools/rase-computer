@@ -1,0 +1,32 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    # Website redeploys only when the site files change (not for android/** or web-exe/**)
+    paths:
+      - 'web/index.html'
+      - 'web/call.html'
+      - 'web/form.html'
+      - 'web/form-config.js'
+      - 'web/logo.png'
+      - 'web/form_admin.html'
+      - 'web/callx.js'
+      - 'web/study-tools.js'
+      - 'web/firebase-messaging-sw.js'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./web
+          publish_branch: gh-pages
