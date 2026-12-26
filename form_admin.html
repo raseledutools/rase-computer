@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#7B2FF7">
+<title>Form List (Admin) - Rase Computer</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#f3f0fb;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali","Kalpurush",sans-serif;color:#1f1f2e;line-height:1.45}
+button,input,select{font-family:inherit}
+.top{background:#7B2FF7;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+.top b{flex:1;font-size:18px}
+.top a,.top button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.page{max-width:1200px;margin:0 auto;padding:14px 12px 60px}
+.gate{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.gate input{padding:12px 14px;border:2px solid #d7d3e6;border-radius:10px;font-size:16px;width:240px;text-align:center}
+.gate button{background:#7B2FF7;color:#fff;border:0;border-radius:10px;padding:12px 30px;font-size:16px;font-weight:700;cursor:pointer}
+#app{display:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.st{background:#fff;border-radius:12px;padding:12px 14px;border:1px solid #e3dcf5}
+.st small{color:#6b6b80;font-size:12px}
+.st div{font-size:26px;font-weight:800;color:#5a1fd1}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.bar input[type=search]{flex:1;min-width:180px;padding:10px 14px;border:1px solid #d7d3e6;border-radius:22px;font-size:14px;outline:none}
+.bar select{padding:10px 12px;border:1px solid #d7d3e6;border-radius:22px;font-size:14px;background:#fff}
+.btn{background:#fff;border:1px solid #cfc3f0;color:#5a1fd1;border-radius:22px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer}
+.btn.pri{background:#7B2FF7;color:#fff;border-color:#7B2FF7}
+.tw{background:#fff;border:1px solid #e3dcf5;border-radius:12px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:900px}
+th{background:#f6f2ff;text-align:left;padding:10px 12px;font-size:12px;color:#5a1fd1;text-transform:uppercase;letter-spacing:.3px;position:sticky;top:0;white-space:nowrap}
+td{padding:10px 12px;border-top:1px solid #efeaf9;vertical-align:top}
+tr:hover td{background:#faf8ff}
+td.n{color:#8a84a3;width:36px}
+td .bn{font-weight:700}
+td .en{font-size:12px;color:#6b6b80}
+.tag{display:inline-block;border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer;user-select:none;border:0}
+.tag.new{background:#fff3cd;color:#8a6100}
+.tag.done{background:#d9f5e3;color:#13763b}
+.del{background:none;border:0;color:#c5221f;cursor:pointer;font-size:16px}
+.empty{padding:40px;text-align:center;color:#8a84a3}
+.cards{display:none}
+@media(max-width:760px){
+  .tw{display:none}
+  .cards{display:block}
+  .c{background:#fff;border:1px solid #e3dcf5;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:14px}
+  .c h4{margin:0;font-size:16px}
+  .c .en{font-size:12px;color:#6b6b80;margin-bottom:6px}
+  .c .kv{display:flex;gap:6px;margin:2px 0}
+  .c .kv span:first-child{color:#8a84a3;min-width:78px}
+  .c .ft{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#323232;color:#fff;padding:10px 18px;border-radius:8px;font-size:14px;display:none;z-index:9}
+@media print{.top,.bar,.stats,.del,.gate,#toast{display:none!important}.tw{display:block!important;border:0}.cards{display:none!important}body{background:#fff}table{min-width:0;font-size:11px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <b>Form Responses</b>
+  <a href="form.html" target="_blank">View form</a>
+  <button id="copyLink">Copy link</button>
+  <a href="index.html">Home</a>
+</div>
+
+<div class="page">
+  <div class="gate" id="gate">
+    <div style="font-size:44px">🔒</div>
+    <div style="font-weight:700">Admin Access</div>
+    <input type="password" id="pw" placeholder="••••••••" autocomplete="current-password">
+    <button id="pwBtn">Login</button>
+    <div id="pwErr" style="color:#d93025;font-size:13px;min-height:18px"></div>
+  </div>
+
+  <div id="app">
+    <details style="background:#fff;border:1px solid #e3dcf5;border-radius:12px;padding:12px 14px;margin-bottom:12px">
+      <summary style="cursor:pointer;font-weight:800;color:#5a1fd1">⚙️ ফর্মের ঘর (Field) যোগ / মুছুন</summary>
+      <div id="flist" style="margin:10px 0"></div>
+      <div class="bar" style="margin:0">
+        <input type="search" id="nLabel" placeholder="নতুন ঘরের নাম">
+        <select id="nType"><option value="text">Text</option><option value="textarea">Long text</option><option value="number">Number</option><option value="date">Date</option><option value="select">Dropdown</option><option value="checkbox">Multi select</option></select>
+        <input type="search" id="nOpts" placeholder="Dropdown বা Multi select হলে অপশন, কমা দিয়ে" hidden>
+        <label style="font-size:13px;align-self:center"><input type="checkbox" id="nReq"> Required</label>
+        <button class="btn pri" id="nAdd">+ Add field</button>
+      </div>
+    </details>
+
+    <div class="stats">
+      <div class="st"><small>Total</small><div id="sTotal">0</div></div>
+      <div class="st"><small>Today</small><div id="sToday">0</div></div>
+      <div class="st"><small>Pending</small><div id="sNew">0</div></div>
+      <div class="st"><small>Done</small><div id="sDone">0</div></div>
+    </div>
+
+    <div class="bar">
+      <input type="search" id="q" placeholder="Search">
+      <select id="fStatus">
+        <option value="">All status</option>
+        <option value="new">Pending</option>
+        <option value="done">Done</option>
+      </select>
+      <button class="btn pri" id="csvBtn">Download Excel</button>
+      <button class="btn" id="printBtn">Print</button>
+    </div>
+
+    <div class="tw"><table>
+      <thead id="th"></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+    <div class="cards" id="cards"></div>
+    <div class="empty" id="empty" style="display:none">No responses found</div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script type="module">
+import { onSnapshot, query, orderBy, updateDoc, deleteDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { authReady, submissions, submissionDoc, configDoc, fieldsFrom, DEFAULT_FIELDS, esc } from "./form-config.js?v=4";
+
+const $ = id => document.getElementById(id);
+function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 3000); }
+
+let started = false, rows = [], fields = DEFAULT_FIELDS, loaded = false;
+function unlock() { $('gate').style.display = 'none'; $('app').style.display = 'block'; if (!started) { started = true; start(); } }
+function tryLogin() {
+  if ($('pw').value === '1111') { sessionStorage.setItem('rj_admin', 'true'); unlock(); }
+  else { $('pwErr').textContent = 'Wrong password'; $('pw').value = ''; }
+}
+$('pwBtn').onclick = tryLogin;
+$('pw').addEventListener('keypress', e => { if (e.key === 'Enter') tryLogin(); });
+$('copyLink').onclick = async () => {
+  try { await navigator.clipboard.writeText(new URL('form.html', location.href).href); toast('Form link copied'); } catch (_) { toast('Copy failed'); }
+};
+
+const dateOf = r => r.createdAt && r.createdAt.toMillis ? r.createdAt.toMillis() : (r.createdMs || 0);
+const fmtTime = ms => ms ? new Date(ms).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+
+async function start() {
+  render();
+  await authReady;
+  onSnapshot(configDoc(), s => { fields = fieldsFrom(s); loaded = true; render(); }, err => toast('Field list load failed: ' + (err.code || err.message)));
+  onSnapshot(query(submissions(), orderBy('createdMs', 'desc')), snap => { rows = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); },
+    err => toast('Could not load data: ' + (err.code || err.message)));
+}
+
+async function saveFields(list) {
+  if (!loaded) return toast('Field list এখনো load হয়নি');
+  try { await setDoc(configDoc(), { list }); toast('Form updated'); } catch (e) { toast('Save failed: ' + (e.code || e.message)); }
+}
+$('nType').onchange = () => { $('nOpts').hidden = !['select', 'checkbox'].includes($('nType').value); };
+$('nAdd').onclick = async () => {
+  const label = $('nLabel').value.trim(), type = $('nType').value;
+  const options = $('nOpts').value.split(',').map(x => x.trim()).filter(Boolean);
+  if (!label) return toast('ঘরের নাম লিখুন');
+  if (['select', 'checkbox'].includes(type) && !options.length) return toast('Dropdown-এর অপশন লিখুন');
+  await saveFields([...fields, { key: 'f' + Date.now(), label, type, required: $('nReq').checked, ...(['select', 'checkbox'].includes(type) ? { options } : {}) }]);
+  $('nLabel').value = ''; $('nOpts').value = ''; $('nReq').checked = false;
+};
+
+function filtered() {
+  const q = $('q').value.trim().toLowerCase(), s = $('fStatus').value;
+  return rows.filter(r => (!s || (r.status || 'new') === s) && (!q || fields.map(f => r[f.key]).join(' ').toLowerCase().includes(q)));
+}
+function render() {
+  const list = filtered(), today = new Date().setHours(0, 0, 0, 0), done = rows.filter(r => r.status === 'done').length;
+  $('sTotal').textContent = rows.length; $('sToday').textContent = rows.filter(r => dateOf(r) >= today).length;
+  $('sDone').textContent = done; $('sNew').textContent = rows.length - done;
+  $('empty').style.display = list.length ? 'none' : 'block';
+  $('flist').innerHTML = fields.map(f => '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #efeaf9"><span style="flex:1;font-size:14px">' + esc(f.label) + (f.required ? ' *' : '') + '</span>' +
+    (f.locked ? '<small style="color:#8a84a3">স্থায়ী</small>' : '<button class="del" data-rm="' + esc(f.key) + '" title="Remove">🗑</button>') + '</div>').join('');
+  const tag = r => '<button class="tag ' + (r.status === 'done' ? 'done' : 'new') + '" data-st="' + r.id + '">' + (r.status === 'done' ? '✔ Done' : 'Pending') + '</button>';
+  const del = r => '<button class="del" data-del="' + r.id + '" title="Delete">🗑</button>';
+  $('th').innerHTML = '<tr><th>#</th>' + fields.map(f => '<th>' + esc(f.label) + '</th>').join('') + '<th>Submitted</th><th>Status</th><th></th></tr>';
+  $('tb').innerHTML = list.map((r, i) => '<tr><td class="n">' + (i + 1) + '</td>' + fields.map(f => '<td>' + esc(r[f.key]) + '</td>').join('') +
+    '<td>' + esc(fmtTime(dateOf(r))) + '</td><td>' + tag(r) + '</td><td>' + del(r) + '</td></tr>').join('');
+  $('cards').innerHTML = list.map(r => '<div class="c">' + fields.filter(f => r[f.key]).map(f => '<div class="kv"><span>' + esc(f.label) + '</span><span>' + esc(r[f.key]) + '</span></div>').join('') +
+    '<div class="ft"><span class="en">' + esc(fmtTime(dateOf(r))) + '</span><span>' + tag(r) + ' ' + del(r) + '</span></div></div>').join('');
+}
+['q', 'fStatus'].forEach(id => $(id).addEventListener('input', render));
+
+document.addEventListener('click', async e => {
+  const st = e.target.closest('[data-st]'), d = e.target.closest('[data-del]'), rm = e.target.closest('[data-rm]');
+  if (rm) {
+    const f = fields.find(x => x.key === rm.dataset.rm);
+    if (f && confirm('"' + f.label + '" ঘরটি ফর্ম থেকে সরাবেন?')) saveFields(fields.filter(x => x !== f));
+  }
+  if (st) { const r = rows.find(x => x.id === st.dataset.st); if (r) try { await updateDoc(submissionDoc(r.id), { status: r.status === 'done' ? 'new' : 'done' }); } catch (_) { toast('Could not update'); } }
+  if (d) { const r = rows.find(x => x.id === d.dataset.del); if (r && confirm('Delete the response of "' + r.nameEn + '"?')) try { await deleteDoc(submissionDoc(r.id)); toast('Deleted'); } catch (_) { toast('Could not delete'); } }
+});
+
+$('csvBtn').onclick = async () => {
+  const list = filtered().slice().sort((a, b) => (a.createdMs || 0) - (b.createdMs || 0));
+  if (!list.length) return toast('Nothing to export');
+  try {
+    const XLSX = await import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs');
+    const head = ['No', ...fields.map(f => f.label), 'Submitted', 'Status'];
+    const data = list.map((r, i) => [i + 1, ...fields.map(f => String(r[f.key] || '')), fmtTime(dateOf(r)), r.status === 'done' ? 'Done' : 'Pending']);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([head, ...data]), 'Responses');
+    XLSX.writeFile(wb, 'form-list-' + new Date().toISOString().slice(0, 10) + '.xlsx');
+  } catch (e) { toast('Excel export failed: ' + e.message); }
+};
+$('printBtn').onclick = () => window.print();
+if (sessionStorage.getItem('rj_admin') === 'true') unlock();
+</script>
+</body>
+</html>
